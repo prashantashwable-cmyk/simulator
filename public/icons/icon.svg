@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#a67c1b"/></linearGradient>
+    <radialGradient id="bg" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#3d1658"/><stop offset="1" stop-color="#05030a"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#ff2e88" stroke-width="10" opacity=".8"/>
+  <g fill="url(#g)">
+    <rect x="150" y="190" width="40" height="170" rx="6"/>
+    <rect x="206" y="140" width="40" height="220" rx="6"/>
+    <rect x="262" y="110" width="40" height="250" rx="6"/>
+    <rect x="318" y="170" width="40" height="190" rx="6"/>
+  </g>
+  <text x="256" y="430" font-family="Arial, sans-serif" font-weight="700" font-size="74" text-anchor="middle" fill="url(#g)">AIEC</text>
+</svg>

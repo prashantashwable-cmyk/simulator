@@ -1,0 +1,27 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+coverage
+.DS_Store
+# Android build outputs (project sources are committed)
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+android/app/release
+*.apk
+*.aab
+*.keystore
+# cinematic pipeline working data
+studio-projects/*/renders
+studio-projects/*/cache
+# web assets are copied into the Android project by `cap sync`
+android/app/src/main/assets/public
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json

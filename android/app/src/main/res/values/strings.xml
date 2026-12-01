@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AIEC Motion Physics</string>
+    <string name="title_activity_main">AIEC Motion Physics</string>
+    <string name="package_name">in.aiec.motionphysics</string>
+    <string name="custom_url_scheme">in.aiec.motionphysics</string>
+</resources>
