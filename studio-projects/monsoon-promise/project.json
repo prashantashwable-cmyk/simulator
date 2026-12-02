@@ -1,0 +1,405 @@
+{
+  "version": 1,
+  "id": "monsoon-promise",
+  "title": "Monsoon Promise",
+  "createdAt": "2026-12-01T15:36:55.771Z",
+  "generator": {
+    "kind": "offline"
+  },
+  "settings": {
+    "fps": 24,
+    "width": 1080,
+    "height": 2160,
+    "targetDuration": 20,
+    "codec": "h264",
+    "seed": 11,
+    "motionBlurSamples": 1,
+    "audioSampleRate": 48000
+  },
+  "story": {
+    "title": "Monsoon Promise",
+    "genre": "romance",
+    "logline": "When Aria rediscovers the song they wrote together, Aria and Kiran set out across Sunset Shore to find what it really means.",
+    "synopsis": "A moment of joy: Aria and Kiran celebrate how far they have come.",
+    "acts": [
+      {
+        "name": "Act I — Setup",
+        "summary": "Aria and Kiran walk through Sunset Shore at the start of an ordinary day. Aria tells Kiran about the song they wrote together and what it means to them. Something unexpected about the song they wrote together surfaces at Sunset Shore. Aria decides to follow the trail, despite Kiran’s doubts.",
+        "beats": [
+          "opening",
+          "setup",
+          "inciting",
+          "decision"
+        ]
+      },
+      {
+        "name": "Act II — Confrontation",
+        "summary": "The two race through Sunset Shore, energised by the search. They climb towards the heart of Sunset Shore. A moment of joy: Aria and Kiran celebrate how far they have come. The trail goes cold; doubt settles over Aria. Night falls. Aria rests while Kiran keeps watch and finds the missing piece.",
+        "beats": [
+          "journey",
+          "ascent",
+          "midpoint",
+          "setback",
+          "night"
+        ]
+      },
+      {
+        "name": "Act III — Resolution",
+        "summary": "Together they reach the song they wrote together and face what it really means. Triumph: the song they wrote together is found, and with it, something better. At rest at last, Aria and Kiran look back on the journey.",
+        "beats": [
+          "climax",
+          "triumph",
+          "resolution"
+        ]
+      }
+    ]
+  },
+  "characters": [
+    {
+      "id": "char_aria",
+      "name": "Aria",
+      "role": "Protagonist",
+      "personality": "determined and warm",
+      "spec": {
+        "id": "aria",
+        "name": "Aria",
+        "tagline": "Classical dancer · silk saree",
+        "height": 1.64,
+        "frame": 0.85,
+        "build": 0.35,
+        "skinTone": "#b07a55",
+        "hairStyle": "braid",
+        "hairColor": "#1b120e",
+        "eyeColor": "#3b2414",
+        "defaultClothing": "saree",
+        "primaryColor": "#c2185b",
+        "accentColor": "#d4af37",
+        "energy": 0.55,
+        "voice": "alloy"
+      },
+      "fingerprint": "f2ab304d",
+      "voice": {
+        "provider": "piper",
+        "voiceId": "en_US-lessac-medium",
+        "rate": 1.016,
+        "pitch": 0
+      },
+      "movement": {
+        "energy": 0.55,
+        "walkRate": 1.01
+      },
+      "wardrobe": {
+        "sc_001": {
+          "kind": "lehenga",
+          "primary": "#c2185b",
+          "accent": "#d4af37"
+        }
+      },
+      "defaultWardrobe": {
+        "kind": "saree",
+        "primary": "#c2185b",
+        "accent": "#d4af37"
+      }
+    },
+    {
+      "id": "char_kiran",
+      "name": "Kiran",
+      "role": "Ally",
+      "personality": "bold and restless",
+      "spec": {
+        "id": "kiran",
+        "name": "Kiran",
+        "tagline": "Sprinter · performance kit",
+        "height": 1.79,
+        "frame": 0.15,
+        "build": 0.75,
+        "skinTone": "#8d5a3b",
+        "hairStyle": "short",
+        "hairColor": "#120c0a",
+        "eyeColor": "#2a1a10",
+        "defaultClothing": "sportswear",
+        "primaryColor": "#111827",
+        "accentColor": "#ff2e88",
+        "energy": 0.9,
+        "voice": "onyx"
+      },
+      "fingerprint": "154c85d9",
+      "voice": {
+        "provider": "piper",
+        "voiceId": "en_US-ryan-medium",
+        "rate": 1.058,
+        "pitch": 0
+      },
+      "movement": {
+        "energy": 0.9,
+        "walkRate": 1.08
+      },
+      "wardrobe": {
+        "sc_001": {
+          "kind": "sportswear",
+          "primary": "#111827",
+          "accent": "#ff2e88"
+        }
+      },
+      "defaultWardrobe": {
+        "kind": "sportswear",
+        "primary": "#111827",
+        "accent": "#ff2e88"
+      }
+    }
+  ],
+  "locations": [
+    {
+      "id": "loc_1_beach",
+      "name": "Sunset Shore",
+      "kind": "beach",
+      "seed": 608118564,
+      "description": "beach set, persistent across every shot (seed-based)."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_001",
+      "number": 1,
+      "heading": "EXT. SUNSET SHORE — DAY",
+      "locationId": "loc_1_beach",
+      "timeOfDay": "day",
+      "weather": "wind",
+      "mood": "joyful",
+      "beat": "midpoint",
+      "synopsis": "A moment of joy: Aria and Kiran celebrate how far they have come.",
+      "characters": [
+        "char_aria",
+        "char_kiran"
+      ],
+      "action": [
+        "Music drifts from somewhere nearby; Aria begins to dance and pulls Kiran in."
+      ],
+      "shots": [
+        {
+          "id": "sc_001_sh01",
+          "sceneId": "sc_001",
+          "index": 0,
+          "type": "establishing",
+          "duration": 7.482,
+          "description": "Establishing: EXT. SUNSET SHORE — DAY",
+          "camera": {
+            "move": "drone",
+            "lensMm": 22,
+            "aperture": 8,
+            "dof": false,
+            "azimuth": 25,
+            "elevation": 32,
+            "distance": 11,
+            "targetHeight": 0.45,
+            "handheld": 0,
+            "motionBlur": true,
+            "focusOn": "char_aria",
+            "rackTo": null
+          },
+          "actors": [
+            {
+              "characterId": "char_aria",
+              "motion": "dancing",
+              "from": [
+                -0.5,
+                0.15
+              ],
+              "facing": 70,
+              "travel": false
+            },
+            {
+              "characterId": "char_kiran",
+              "motion": "dancing",
+              "from": [
+                0.5,
+                -0.15
+              ],
+              "facing": -70,
+              "travel": false
+            }
+          ],
+          "dialogue": [],
+          "sfx": [],
+          "transitionIn": "fade-black",
+          "sceneTime": 0
+        },
+        {
+          "id": "sc_001_sh02",
+          "sceneId": "sc_001",
+          "index": 1,
+          "type": "two-shot",
+          "duration": 3.431,
+          "description": "two-shot — A moment of joy: Aria and Kiran celebrate how far they have come.",
+          "camera": {
+            "move": "dolly-in",
+            "lensMm": 32,
+            "aperture": 2.8,
+            "dof": true,
+            "azimuth": 32,
+            "elevation": 5,
+            "distance": 4.3,
+            "targetHeight": 0.6,
+            "handheld": 0.1,
+            "motionBlur": true,
+            "focusOn": "char_kiran",
+            "rackTo": "char_aria"
+          },
+          "actors": [
+            {
+              "characterId": "char_aria",
+              "motion": "dancing",
+              "from": [
+                -0.5,
+                0.15
+              ],
+              "facing": 70,
+              "travel": false
+            },
+            {
+              "characterId": "char_kiran",
+              "motion": "dancing",
+              "from": [
+                0.5,
+                -0.15
+              ],
+              "facing": -70,
+              "travel": false
+            }
+          ],
+          "dialogue": [
+            {
+              "id": "sc_001_l1",
+              "characterId": "char_kiran",
+              "text": "I have not danced in years.",
+              "start": 0.35,
+              "duration": 1.416,
+              "emotion": "joyful"
+            }
+          ],
+          "sfx": [],
+          "transitionIn": "cut",
+          "sceneTime": 7.482
+        },
+        {
+          "id": "sc_001_sh03",
+          "sceneId": "sc_001",
+          "index": 2,
+          "type": "closeup",
+          "duration": 3.143,
+          "description": "closeup — A moment of joy: Aria and Kiran celebrate how far they have come.",
+          "camera": {
+            "move": "static",
+            "lensMm": 85,
+            "aperture": 1.8,
+            "dof": true,
+            "azimuth": 30,
+            "elevation": 2,
+            "distance": 1.55,
+            "targetHeight": 0.92,
+            "handheld": 0.2,
+            "motionBlur": true,
+            "focusOn": "char_aria",
+            "rackTo": null
+          },
+          "actors": [
+            {
+              "characterId": "char_aria",
+              "motion": "dancing",
+              "from": [
+                -0.5,
+                0.15
+              ],
+              "facing": 70,
+              "travel": false
+            },
+            {
+              "characterId": "char_kiran",
+              "motion": "dancing",
+              "from": [
+                0.5,
+                -0.15
+              ],
+              "facing": -70,
+              "travel": false
+            }
+          ],
+          "dialogue": [
+            {
+              "id": "sc_001_l2",
+              "characterId": "char_aria",
+              "text": "Your feet remember. Trust them.",
+              "start": 0.35,
+              "duration": 1.641,
+              "emotion": "joyful"
+            }
+          ],
+          "sfx": [],
+          "transitionIn": "cut",
+          "sceneTime": 10.913
+        },
+        {
+          "id": "sc_001_sh04",
+          "sceneId": "sc_001",
+          "index": 3,
+          "type": "wide",
+          "duration": 5.944,
+          "description": "Closing wide",
+          "camera": {
+            "move": "orbit",
+            "lensMm": 28,
+            "aperture": 5.6,
+            "dof": false,
+            "azimuth": 15,
+            "elevation": 8,
+            "distance": 6.5,
+            "targetHeight": 0.5,
+            "handheld": 0,
+            "motionBlur": true,
+            "focusOn": "char_aria",
+            "rackTo": null
+          },
+          "actors": [
+            {
+              "characterId": "char_aria",
+              "motion": "dancing",
+              "from": [
+                -0.5,
+                0.15
+              ],
+              "facing": 70,
+              "travel": false
+            },
+            {
+              "characterId": "char_kiran",
+              "motion": "dancing",
+              "from": [
+                0.5,
+                -0.15
+              ],
+              "facing": -70,
+              "travel": false
+            }
+          ],
+          "dialogue": [],
+          "sfx": [],
+          "transitionIn": "cut",
+          "sceneTime": 14.056000000000001
+        }
+      ]
+    }
+  ],
+  "music": {
+    "bpm": 76,
+    "key": "F",
+    "mode": "major",
+    "cues": [
+      {
+        "sceneId": "sc_001",
+        "mood": "joyful",
+        "start": 0,
+        "duration": 20
+      }
+    ]
+  }
+}

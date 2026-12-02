@@ -1,0 +1,4 @@
+file '/home/user/simulator/studio-projects/monsoon-promise/shots/sc_001_sh01.mp4'
+file '/home/user/simulator/studio-projects/monsoon-promise/shots/sc_001_sh02.mp4'
+file '/home/user/simulator/studio-projects/monsoon-promise/shots/sc_001_sh03.mp4'
+file '/home/user/simulator/studio-projects/monsoon-promise/shots/sc_001_sh04.mp4'

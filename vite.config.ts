@@ -42,7 +42,7 @@ export default defineConfig({
     target: 'es2022',
     chunkSizeWarningLimit: 2500,
     rollupOptions: {
-      input: { main: 'index.html' },
+      input: { main: 'index.html', render: 'render.html' },
     },
   },
   test: {

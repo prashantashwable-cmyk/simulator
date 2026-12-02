@@ -1,0 +1,81 @@
+{
+  "quality": "proxy",
+  "shots": {
+    "sc_001_sh01": {
+      "status": "encoded",
+      "framesDone": 180,
+      "frames": 180,
+      "attempts": 1,
+      "quality": "proxy",
+      "cast": [
+        {
+          "id": "char_aria",
+          "fingerprint": "f2ab304d"
+        },
+        {
+          "id": "char_kiran",
+          "fingerprint": "154c85d9"
+        }
+      ],
+      "renderSeconds": 30.906
+    },
+    "sc_001_sh02": {
+      "status": "encoded",
+      "framesDone": 82,
+      "frames": 82,
+      "attempts": 1,
+      "quality": "proxy",
+      "cast": [
+        {
+          "id": "char_aria",
+          "fingerprint": "f2ab304d"
+        },
+        {
+          "id": "char_kiran",
+          "fingerprint": "154c85d9"
+        }
+      ],
+      "renderSeconds": 29.803
+    },
+    "sc_001_sh03": {
+      "status": "encoded",
+      "framesDone": 75,
+      "frames": 75,
+      "attempts": 1,
+      "quality": "proxy",
+      "cast": [
+        {
+          "id": "char_aria",
+          "fingerprint": "f2ab304d"
+        },
+        {
+          "id": "char_kiran",
+          "fingerprint": "154c85d9"
+        }
+      ],
+      "renderSeconds": 28.106
+    },
+    "sc_001_sh04": {
+      "status": "encoded",
+      "framesDone": 143,
+      "frames": 143,
+      "attempts": 1,
+      "quality": "proxy",
+      "cast": [
+        {
+          "id": "char_aria",
+          "fingerprint": "f2ab304d"
+        },
+        {
+          "id": "char_kiran",
+          "fingerprint": "154c85d9"
+        }
+      ],
+      "renderSeconds": 26.107
+    }
+  },
+  "stage": "rendered",
+  "log": [],
+  "startedAt": "2026-12-01T15:37:05.989Z",
+  "updatedAt": "2026-12-01T15:39:01.298Z"
+}

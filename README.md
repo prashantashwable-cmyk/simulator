@@ -2,7 +2,7 @@
 
 Mobile-first, real-time 3D human-motion and **clothing-physics** simulator (React + TypeScript + Three.js + Rapier), packaged as a PWA and an Android app (Capacitor), with the **AIEC Cinematic Studio** long-form vertical-movie pipeline on top.
 
-> Status: **MVP (milestone 1) complete and tested.** The Cinematic Studio pipeline is milestone 2 — see [docs/ROADMAP.md](docs/ROADMAP.md) for what is done and what is not.
+> Status: **Milestone 1 (simulator) and milestone 2 (Cinematic Studio pipeline) implemented and tested.** See [docs/ROADMAP.md](docs/ROADMAP.md) for exactly what is done and what is not.
 
 ## What works today
 
@@ -24,6 +24,13 @@ Mobile-first, real-time 3D human-motion and **clothing-physics** simulator (Reac
 
 The studio layout follows the supplied reference mock-up (three columns on tablets/desktop, stacked tabs on phones). Body-jiggle controls, bikini/lingerie outfits and the reference photograph were intentionally **not** implemented — garments are full-coverage per the specification.
 
+## AIEC Cinematic Studio
+
+Long-form vertical movie pipeline (story → screenplay → bibles → shot list → storyboard → voice →
+deterministic render farm → music/ambience/foley mix → automated edit → OTIO/Kdenlive → QA). Runs from
+the CLI (`npm run studio -- …`) or the in-app **Cinematic Studio** screen with the local render server
+(`npm run studio:serve`). Details and the A–K requirement status: [docs/CINEMATIC_STUDIO.md](docs/CINEMATIC_STUDIO.md).
+
 ## Quick start
 
 ```bash
@@ -42,4 +49,5 @@ Requirements: Node ≥ 20 (Node ≥ 24 for the Capacitor CLI), a WebGL-capable b
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — web/PWA hosting, Android build, Supabase
 - [docs/TESTING.md](docs/TESTING.md) — test strategy and how to run each suite
 - [docs/ROADMAP.md](docs/ROADMAP.md) — milestone status, known limitations
+- [docs/CINEMATIC_STUDIO.md](docs/CINEMATIC_STUDIO.md) — movie pipeline, departments, limitations
 - [SKILLS_REGISTRY.md](SKILLS_REGISTRY.md) — inspected open-source agent skills

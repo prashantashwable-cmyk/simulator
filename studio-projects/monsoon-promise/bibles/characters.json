@@ -1,0 +1,94 @@
+[
+  {
+    "id": "char_aria",
+    "name": "Aria",
+    "role": "Protagonist",
+    "personality": "determined and warm",
+    "spec": {
+      "id": "aria",
+      "name": "Aria",
+      "tagline": "Classical dancer · silk saree",
+      "height": 1.64,
+      "frame": 0.85,
+      "build": 0.35,
+      "skinTone": "#b07a55",
+      "hairStyle": "braid",
+      "hairColor": "#1b120e",
+      "eyeColor": "#3b2414",
+      "defaultClothing": "saree",
+      "primaryColor": "#c2185b",
+      "accentColor": "#d4af37",
+      "energy": 0.55,
+      "voice": "alloy"
+    },
+    "fingerprint": "f2ab304d",
+    "voice": {
+      "provider": "piper",
+      "voiceId": "en_US-lessac-medium",
+      "rate": 1.016,
+      "pitch": 0
+    },
+    "movement": {
+      "energy": 0.55,
+      "walkRate": 1.01
+    },
+    "wardrobe": {
+      "sc_001": {
+        "kind": "lehenga",
+        "primary": "#c2185b",
+        "accent": "#d4af37"
+      }
+    },
+    "defaultWardrobe": {
+      "kind": "saree",
+      "primary": "#c2185b",
+      "accent": "#d4af37"
+    }
+  },
+  {
+    "id": "char_kiran",
+    "name": "Kiran",
+    "role": "Ally",
+    "personality": "bold and restless",
+    "spec": {
+      "id": "kiran",
+      "name": "Kiran",
+      "tagline": "Sprinter · performance kit",
+      "height": 1.79,
+      "frame": 0.15,
+      "build": 0.75,
+      "skinTone": "#8d5a3b",
+      "hairStyle": "short",
+      "hairColor": "#120c0a",
+      "eyeColor": "#2a1a10",
+      "defaultClothing": "sportswear",
+      "primaryColor": "#111827",
+      "accentColor": "#ff2e88",
+      "energy": 0.9,
+      "voice": "onyx"
+    },
+    "fingerprint": "154c85d9",
+    "voice": {
+      "provider": "piper",
+      "voiceId": "en_US-ryan-medium",
+      "rate": 1.058,
+      "pitch": 0
+    },
+    "movement": {
+      "energy": 0.9,
+      "walkRate": 1.08
+    },
+    "wardrobe": {
+      "sc_001": {
+        "kind": "sportswear",
+        "primary": "#111827",
+        "accent": "#ff2e88"
+      }
+    },
+    "defaultWardrobe": {
+      "kind": "sportswear",
+      "primary": "#111827",
+      "accent": "#ff2e88"
+    }
+  }
+]

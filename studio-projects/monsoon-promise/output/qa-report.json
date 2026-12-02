@@ -1,0 +1,162 @@
+{
+  "project": "monsoon-promise",
+  "title": "Monsoon Promise",
+  "file": "/home/user/simulator/studio-projects/monsoon-promise/output/monsoon-promise_540x1080_24fps_h264.mp4",
+  "sha256": "b384acc315aecee99509efb07a66ecc2e0b9eea99cbb58370f4267b105b6df8e",
+  "generatedAt": "2026-12-02T06:03:39.547Z",
+  "timeline": {
+    "shots": 4,
+    "duration": 20
+  },
+  "summary": {
+    "pass": 18,
+    "warn": 0,
+    "fail": 0,
+    "skip": 0
+  },
+  "verdict": "PASS",
+  "checks": [
+    {
+      "id": "character-consistency",
+      "title": "Character consistency (identity, proportions, wardrobe per scene)",
+      "severity": "pass",
+      "detail": "2 character(s); every rendered shot used the bible fingerprint and one wardrobe per scene"
+    },
+    {
+      "id": "scene-continuity",
+      "title": "Scene continuity (time, cast, location, weather)",
+      "severity": "pass",
+      "detail": "Motion time is continuous across cuts; each scene keeps one location, time of day and weather"
+    },
+    {
+      "id": "camera-transitions",
+      "title": "Camera transitions (180° rule, jump cuts)",
+      "severity": "pass",
+      "detail": "All dialogue coverage stays on one side of the action line; no jump cuts"
+    },
+    {
+      "id": "missing-frames",
+      "title": "Missing / corrupt frames",
+      "severity": "pass",
+      "detail": "Every shot has its full frame count"
+    },
+    {
+      "id": "resolution",
+      "title": "Resolution and 9:18 aspect ratio",
+      "severity": "pass",
+      "detail": "540×1080 (1:2 ✓) — below the 1080×2160 delivery minimum (proxy render)",
+      "data": {
+        "width": 540,
+        "height": 1080
+      }
+    },
+    {
+      "id": "frame-rate",
+      "title": "Frame rate",
+      "severity": "pass",
+      "detail": "24.000 fps (target 24)"
+    },
+    {
+      "id": "duration",
+      "title": "Video duration",
+      "severity": "pass",
+      "detail": "20.000 s vs planned 20.000 s (target 20s, Δ 0.00 s)"
+    },
+    {
+      "id": "frame-count",
+      "title": "Total frame count",
+      "severity": "pass",
+      "detail": "480 frames vs 480 expected"
+    },
+    {
+      "id": "codec",
+      "title": "Codec / pixel format / colour tags",
+      "severity": "pass",
+      "detail": "h264 yuv420p primaries=bt709"
+    },
+    {
+      "id": "audio-format",
+      "title": "Audio 48 kHz",
+      "severity": "pass",
+      "detail": "aac 48000 Hz 2ch"
+    },
+    {
+      "id": "subtitles",
+      "title": "Subtitles",
+      "severity": "pass",
+      "detail": "1 subtitle stream(s) + sidecar SRT"
+    },
+    {
+      "id": "decode",
+      "title": "Full decode (no corrupt packets)",
+      "severity": "pass",
+      "detail": "Decoded every frame without errors"
+    },
+    {
+      "id": "black-frames",
+      "title": "Unexpected black segments",
+      "severity": "pass",
+      "detail": "Only the intended fade in/out"
+    },
+    {
+      "id": "frozen-frames",
+      "title": "Frozen picture (> 2.5 s)",
+      "severity": "pass",
+      "detail": "Picture keeps moving"
+    },
+    {
+      "id": "audio-levels",
+      "title": "Audio levels (−16 LUFS ±1.5, true peak ≤ −1 dBTP)",
+      "severity": "pass",
+      "detail": "integrated -16.2 LUFS, true peak -1.2 dBTP",
+      "data": {
+        "I": -16.2,
+        "TP": -1.2
+      }
+    },
+    {
+      "id": "colour-consistency",
+      "title": "Colour consistency within scenes",
+      "severity": "pass",
+      "detail": "Shot luminance/chroma stays within tolerance of each scene median",
+      "data": {
+        "sc_001_sh01": [
+          0,
+          0,
+          131.74093333333334
+        ],
+        "sc_001_sh02": [
+          0,
+          0,
+          130.34157142857143
+        ],
+        "sc_001_sh03": [
+          0,
+          0,
+          132.11383333333333
+        ],
+        "sc_001_sh04": [
+          0,
+          0,
+          130.59558333333334
+        ]
+      }
+    },
+    {
+      "id": "lip-sync",
+      "title": "Dialogue intelligibility & sync (whisper.cpp)",
+      "severity": "pass",
+      "detail": "WER 16.7% over 2 line(s); mean |onset offset| 0.16 s. Mouth animation is driven by the same voice envelope.",
+      "data": {
+        "wer": 0.16666666666666666,
+        "meanOff": 0.1625000000000001
+      }
+    },
+    {
+      "id": "faststart",
+      "title": "Streaming-friendly MP4 (moov before mdat)",
+      "severity": "pass",
+      "detail": "moov atom at file start"
+    }
+  ]
+}

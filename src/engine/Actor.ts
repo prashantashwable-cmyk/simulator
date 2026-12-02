@@ -69,6 +69,9 @@ export class Actor {
   frameAccel = 0;
   onFinished?: () => void;
   mouthOverride: number | null = null;
+  /** extra head/neck yaw (radians), e.g. a listener looking at the speaker */
+  lookYaw = 0;
+  private lookYawSmoothed = 0;
   eyelidOverride: number | null = null;
   private debug: THREE.Group | null = null;
   private clothingKey = '';
@@ -406,6 +409,11 @@ export class Actor {
   }
 
   private applyOverrides() {
+    this.lookYawSmoothed += (this.lookYaw - this.lookYawSmoothed) * 0.15;
+    if (Math.abs(this.lookYawSmoothed) > 1e-4) {
+      this.rig.neck.rotateY(this.lookYawSmoothed * 0.4);
+      this.rig.head.rotateY(this.lookYawSmoothed * 0.6);
+    }
     if (this.mouthOverride !== null) this.rig.shapes.mouth.scale.y = 0.25 + 1.6 * this.mouthOverride;
     if (this.eyelidOverride !== null) this.rig.shapes.eyelids.scale.y = Math.max(0.06, this.eyelidOverride);
   }
