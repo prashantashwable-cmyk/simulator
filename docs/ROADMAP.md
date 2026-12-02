@@ -17,6 +17,12 @@ All items in "What works today" (README) are implemented and covered by unit + e
   it, otherwise WebM). Deterministic 1080×2160 MP4 renders come from the Cinematic Studio pipeline.
 - The Android APK must be built on a machine with the Android SDK (not available in CI container).
 
-## Milestone 2 — AIEC Cinematic Studio 🚧
-Long-form vertical (9:18) movie pipeline — story → screenplay → bibles → shots → render → edit → QA.
-Tracked in `docs/CINEMATIC_STUDIO.md` once implemented.
+## Milestone 2 — AIEC Cinematic Studio ✅ (core pipeline)
+Implemented and verified end to end: see the A–K table in `docs/CINEMATIC_STUDIO.md`.
+
+### Next
+- Bake simulated cloth/hair into the Blender GLB path (or re-simulate with the blender-simulation skill).
+- Viseme-based mouth shapes; richer facial expressions.
+- Rapier rigid-body props inside movie scenes; fluid simulation.
+- Frame interpolation for proxy previews; HDR (PQ/HLG) delivery.
+- Distributed rendering across several render nodes.

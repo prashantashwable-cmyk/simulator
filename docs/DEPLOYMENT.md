@@ -43,4 +43,17 @@ it is missing the app shows a clear "3D preview unavailable" message.
 
 ## Cinematic Studio render farm
 
-See `docs/CINEMATIC_STUDIO.md` (milestone 2).
+Runs on any Linux/macOS/Windows machine with Node ≥ 20 and FFmpeg:
+
+```bash
+npm ci && npx playwright install chromium && npm run build
+npm run studio -- tools          # report optional tools
+npm run studio:serve             # http://127.0.0.1:8787 (AIEC_STUDIO_HOST / AIEC_STUDIO_PORT to change)
+```
+
+Optional tools and their environment overrides: Blender 5.2+ (`AIEC_BLENDER`), Piper TTS + voices
+(`AIEC_PIPER`, `AIEC_PIPER_VOICES`), whisper.cpp + model (`AIEC_WHISPER`, `AIEC_WHISPER_MODEL`),
+Python with `opentimelineio`, `otio-kdenlive-adapter`, `opencolorio` (`AIEC_PYTHON`), NatronRenderer
+(`AIEC_NATRON`), ComfyUI (`COMFYUI_URL`), Anthropic credentials for the Claude writer. Set `AIEC_GPU=1` to
+render with the hardware GPU instead of SwiftShader. Projects are stored in `studio-projects/`
+(`AIEC_STUDIO_PROJECTS`).

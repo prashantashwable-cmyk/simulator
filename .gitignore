@@ -19,8 +19,7 @@ android/app/release
 *.aab
 *.keystore
 # cinematic pipeline working data
-studio-projects/*/renders
-studio-projects/*/cache
+studio-projects/
 # web assets are copied into the Android project by `cap sync`
 android/app/src/main/assets/public
 android/app/src/main/assets/capacitor.config.json

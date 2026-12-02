@@ -89,3 +89,19 @@ test('keyframe capture builds a custom animation', async ({ page }) => {
   await expect.poll(() => engineEval<string>(page, 'e.actor.mode')).toBe('custom');
   expect(await engineEval<number>(page, 'e.actor.duration')).toBeGreaterThanOrEqual(1);
 });
+
+test('cinematic studio: plan a movie and render a real storyboard in the browser', async ({ page }) => {
+  await openStudio(page);
+  await page.goto('/#/cinema');
+  await page.getByTestId('movie-duration').fill('1');
+  await page.getByTestId('movie-generate').click();
+  await expect(page.getByTestId('project-header')).toContainText('scenes');
+  await page.getByTestId('cinema-tabs').getByText('Screenplay').click();
+  await expect(page.getByTestId('screenplay')).toContainText('FADE IN:');
+  await page.getByTestId('cinema-tabs').getByText('Shots').click();
+  await expect(page.getByTestId('shot-list')).toContainText('establishing');
+  await page.getByTestId('cinema-tabs').getByText('Storyboard').click();
+  await page.getByTestId('storyboard-render').click();
+  await expect.poll(() => page.locator('[data-testid="storyboard-grid"] img').count(), { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
+  await page.getByTestId('storyboard-render').click();
+});
