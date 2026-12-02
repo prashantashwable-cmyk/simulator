@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ClothSystem, chainTopology, type ClothStepParams, type Collider } from './ClothSystem';
+import { ClothSystem, REF_DT, chainTopology, type ClothStepParams, type Collider } from './ClothSystem';
 import type { AvatarVisual } from '../avatar/AvatarBuilder';
 
 /**
@@ -209,8 +209,10 @@ export class SecondaryMotion {
         collisionMargin: isHair ? 0.012 : 0.004,
       };
       s.step(dt, params, alpha);
-      // weak shape memory towards the bone-local rest shape (stiff when sway is low)
-      const k = (isHair ? 1 - sway : (1 - sway) * 0.6) * 0.18;
+      // weak shape memory towards the bone-local rest shape (stiff when sway is low);
+      // defined per 1/120 s step so slow motion and low frame rates don't change it
+      const kRef = (isHair ? 1 - sway : (1 - sway) * 0.6) * 0.18;
+      const k = 1 - Math.pow(1 - kRef, dt / REF_DT);
       if (k > 0) {
         for (let i = 1; i < s.n; i++) {
           this.memTmp.copy(r.rest[i]).applyMatrix4(r.bone.matrixWorld).applyMatrix4(this.rootInv);

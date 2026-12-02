@@ -6,6 +6,10 @@ All items in "What works today" (README) are implemented and covered by unit + e
 ### Known limitations (honest list)
 - Avatars are stylised parametric mannequins built from primitives, not scanned/photoreal humans. GLB
   import of external rigged characters is not implemented yet.
+- In the dancing clip a knee can poke through the front of the saree (body-cloth clipping; visible in
+  the `e2e/cloth-consistency.spec.ts` screenshots both before and after the XPBD change).
+- Friction is applied on every collision pass, so the quality tier and the collision-sensitivity slider
+  still change how slippery fabric is.
 - Cloth has no self-collision; fast running in long skirts can show minor interpenetration.
 - Fitted clothing (bodices, sleeves, leggings) follows bones rigidly; only skirts, pallu/dupatta and
   hems are simulated.

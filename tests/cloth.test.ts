@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { ClothSystem, DEFAULT_STEP, gridTopology, type ClothStepParams } from '../src/engine/cloth/ClothSystem';
+import { ClothSystem, DEFAULT_STEP, REF_DT, complianceFor, gridTopology, type ClothStepParams } from '../src/engine/cloth/ClothSystem';
 import { buildGarment, updatePinTargets, syncPartGeometry } from '../src/engine/cloth/garments';
 import { BodyColliders } from '../src/engine/cloth/bodyColliders';
 import { buildMotion } from '../src/engine/motion/clips';
@@ -97,6 +97,60 @@ describe('ClothSystem', () => {
     };
     // stiffer fabric droops less
     expect(tip(0.9)).toBeGreaterThan(tip(0.01));
+  });
+
+  it('maps 0..1 stiffness to XPBD compliance (1 rigid, 0 off, softer = more compliant)', () => {
+    expect(complianceFor(1)).toBe(0);
+    expect(complianceFor(0)).toBe(Infinity);
+    expect(complianceFor(0.3)).toBeGreaterThan(complianceFor(0.6));
+    expect(complianceFor(0.6)).toBeGreaterThan(complianceFor(0.9));
+  });
+
+  it('fabric hangs the same at slow motion, normal speed and low frame rates', () => {
+    // With the old PBD solver this sheet dropped 1.016 m at 1/240 s steps,
+    // 1.061 m at 1/120 and 1.230 m at 1/60: fabric changed material with playback speed.
+    const drop = (sub: number) => {
+      const s = sheet(14, 14);
+      const P = params({ groundY: -10, iterations: 12, stretchStiffness: 0.7, compressStiffness: 0.35, shearStiffness: 0.5, bendStiffness: 0.05 });
+      for (let i = 0, n = Math.round(5 / sub); i < n; i++) s.step(sub, P);
+      let y = 0;
+      for (let u = 0; u < 14; u++) y += s.pos[(s.n - 14 + u) * 3 + 1];
+      return 2 - y / 14;
+    };
+    const ref = drop(REF_DT);
+    expect(Math.abs(drop(1 / 240) - ref)).toBeLessThan(0.005);
+    expect(Math.abs(drop(1 / 60) - ref)).toBeLessThan(0.005);
+  });
+
+  it('quality tier (iteration count) barely changes the drape', () => {
+    const drop = (iterations: number) => {
+      const s = sheet(14, 14);
+      const P = params({ groundY: -10, iterations, stretchStiffness: 0.8875, compressStiffness: 0.444, shearStiffness: 0.7375, bendStiffness: 0.209 });
+      for (let i = 0; i < 600; i++) s.step(REF_DT, P);
+      let y = 0;
+      for (let u = 0; u < 14; u++) y += s.pos[(s.n - 14 + u) * 3 + 1];
+      return 2 - y / 14;
+    };
+    expect(Math.abs(drop(6) - drop(14))).toBeLessThan(0.01);
+  });
+});
+
+describe('BodyColliders', () => {
+  it('sweeps colliders between updates instead of teleporting them', () => {
+    const rig = makeRig(CHARACTERS[0].id);
+    const cols = new BodyColliders(rig);
+    cols.update(1);
+    const thigh = cols.get('thighL') as Extract<ReturnType<typeof cols.get>, { type: 'capsule' }>;
+    const a0 = thigh.a.clone();
+    rig.hips.position.x += 0.2;
+    rig.root.updateMatrixWorld(true);
+    cols.update(1);
+    const a1 = thigh.a.clone();
+    expect(a1.distanceTo(a0)).toBeGreaterThan(0.1);
+    cols.interpolate(0.25);
+    expect(thigh.a.distanceTo(a0.clone().lerp(a1, 0.25))).toBeLessThan(1e-9);
+    cols.interpolate(1);
+    expect(thigh.a.distanceTo(a1)).toBeLessThan(1e-9);
   });
 });
 

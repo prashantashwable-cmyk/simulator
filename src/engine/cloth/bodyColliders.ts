@@ -24,6 +24,10 @@ export class BodyColliders {
   readonly colliders: Collider[] = [];
   private byId = new Map<string, Collider>();
   scale = 1;
+  /** collider centres at the previous and current update, for per-substep interpolation */
+  private from: THREE.Vector3[] = [];
+  private to: THREE.Vector3[] = [];
+  private hasPrev = false;
 
   constructor(rig: Rig) {
     const d = rig.dims;
@@ -67,6 +71,14 @@ export class BodyColliders {
    */
   update(radiusScale = 1, rootInv?: THREE.Matrix4) {
     this.scale = radiusScale;
+    // remember where the colliders were, so substeps can sweep them instead of
+    // teleporting a whole frame of motion (matters at 2x playback / low fps)
+    const pts = this.points();
+    if (this.to.length !== pts.length) {
+      this.from = pts.map((p) => p.clone());
+      this.to = pts.map((p) => p.clone());
+    }
+    for (let i = 0; i < pts.length; i++) this.from[i].copy(this.to[i]);
     let k = 0;
     for (const c of this.capsules) {
       const col = this.colliders[k++] as Extract<Collider, { type: 'capsule' }>;
@@ -84,6 +96,28 @@ export class BodyColliders {
       if (rootInv) col.c.applyMatrix4(rootInv);
       col.r = s.r * radiusScale;
     }
+    for (let i = 0; i < pts.length; i++) this.to[i].copy(pts[i]);
+    this.hasPrev = true;
+  }
+
+  /**
+   * Places the colliders at fraction `alpha` (0..1) between the previous and the
+   * current update. `interpolate(1)` restores the current pose.
+   */
+  interpolate(alpha: number) {
+    if (!this.hasPrev) return;
+    const pts = this.points();
+    for (let i = 0; i < pts.length; i++) pts[i].lerpVectors(this.from[i], this.to[i], alpha);
+  }
+
+  /** the live collider points (capsule ends, sphere centres) in a stable order */
+  private points(): THREE.Vector3[] {
+    const out: THREE.Vector3[] = [];
+    for (const c of this.colliders) {
+      if (c.type === 'capsule') out.push(c.a, c.b);
+      else if (c.type === 'sphere') out.push(c.c);
+    }
+    return out;
   }
 
   get(id: string) {
