@@ -113,7 +113,14 @@ export function TimelineBar({ showActions = true }: { showActions?: boolean }) {
             }}
             onPointerUp={() => wasPlaying.current && setPlayback({ playing: true })}
             onKeyUp={() => wasPlaying.current && setPlayback({ playing: true })}
-            onChange={(e) => getEngine()?.seek(parseFloat(e.target.value))}
+            onChange={(e) => {
+              const v = parseFloat(e.target.value);
+              getEngine()?.seek(v);
+              // Show the new time right away. The slider is controlled by telemetry (10 Hz);
+              // without this React restores the stale time and the trailing native `change`
+              // event seeks straight back to it.
+              useTelemetry.setState((s) => (s.t ? { t: { ...s.t, time: v } } : s));
+            }}
           />
           {mode === 'custom' &&
             custom.keys.map((k, i) => (

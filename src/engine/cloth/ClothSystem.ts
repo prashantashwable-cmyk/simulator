@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 
 /**
- * Position-based-dynamics (Verlet) cloth / rope solver.
+ * Extended position-based-dynamics (XPBD, Verlet) cloth / rope solver.
  *
- *  - structural, shear and bending distance constraints (Gauss–Seidel)
- *  - iteration-count-independent stiffness, timestep-corrected stiffness and
- *    friction, so fabric looks close to the same at 0.25x slow motion, 2x playback,
- *    on a 20 fps phone and in the fixed-step offline render
+ *  - structural, shear and bending distance constraints, solved with XPBD
+ *    (compliance, Gauss–Seidel), so fabric stiffness does not depend on the step
+ *    size (0.25x slow motion, 2x playback, low fps, fixed-step offline render)
+ *  - friction defined per 1/120 s step
  *  - per-triangle aerodynamic wind + drag (fabric weight aware)
  *  - fictitious frame acceleration (inertia) for character-frame simulation
  *  - capsule, sphere, oriented-box and ground collisions with friction
@@ -25,34 +25,32 @@ export type Collider =
   | { type: 'box'; center: THREE.Vector3; half: THREE.Vector3; invRot: THREE.Quaternion; rot: THREE.Quaternion };
 
 /**
- * Reference substep. Stiffness and friction values are defined as "per step at
- * 1/120 s" and remapped for other step sizes, the same way `damping` is defined
- * per 1/60 s. At exactly 1/120 s stiffness is unchanged.
+ * Reference substep. The 0..1 stiffness sliders are defined as "PBD stiffness
+ * per step at 1/120 s" and converted to XPBD compliance; friction is a velocity
+ * bleed per 1/120 s step, the same way `damping` is defined per 1/60 s.
  */
 export const REF_DT = 1 / 120;
-/**
- * Friction is applied once per step to every particle that touched a collider,
- * instead of once per collision pass (which made quality tier and the
- * collision-sensitivity slider change how slippery fabric is). This exponent
- * converts the per-pass `friction` value into the per-step bleed so the default
- * desktop look (12 iterations, collision every 2nd iteration) is unchanged.
- */
-export const FRICTION_STEP_EXPONENT = 2.5;
 
 /**
- * Remaps a per-step PBD stiffness defined at `REF_DT` to step size `dt`.
- *
- * Plain PBD stiffness is timestep dependent: smaller steps make constraints
- * stiffer, larger ones make them stretchier. Matching the equivalent XPBD
- * compliance (alpha / dt^2) for a single constraint gives
- *   k(dt) = 1 / (1 + (REF_DT / dt)^2 * (1 / k_ref - 1)).
- * k_ref = 1 stays rigid and k_ref = 0 stays off.
+ * Scales XPBD compliance. Calibrated on the screenshot test (dancing saree at
+ * 0.25x / 1x / 2x playback): 2 keeps default fabric close to the old PBD drape
+ * at normal speed (hanging-sheet sag 1.024 m vs 1.028 m) and gave the most
+ * consistent result across playback speeds.
  */
-export function stiffnessForStep(kRef: number, dt: number) {
+export const XPBD_COMPLIANCE_SCALE = 2;
+
+/**
+ * XPBD compliance (alpha, for unit particle masses) for a 0..1 stiffness value:
+ * the compliance that matches PBD stiffness `kRef` per 1/120 s step for one
+ * constraint between two free particles, times `XPBD_COMPLIANCE_SCALE`.
+ * Compliance is a material property: the solver divides it by dt^2 each step,
+ * so the same fabric behaves the same at any step size. 1 is rigid, 0 is off.
+ */
+export function complianceFor(kRef: number) {
   const k = THREE.MathUtils.clamp(kRef, 0, 1);
-  if (k <= 0 || k >= 1 || dt <= 0) return k;
-  const r = REF_DT / dt;
-  return 1 / (1 + r * r * (1 / k - 1));
+  if (k >= 1) return 0;
+  if (k <= 0) return Infinity;
+  return (1 / k - 1) * 2 * REF_DT * REF_DT * XPBD_COMPLIANCE_SCALE;
 }
 
 export interface ClothStepParams {
@@ -253,38 +251,24 @@ export class ClothSystem {
       pos[i3 + 2] += vz + (az + acc[i3 + 2]) * dt2;
     }
 
-    // --- constraints
-    // per-step stiffness (timestep corrected), then split across iterations
+    // --- constraints (XPBD: compliance / dt^2, Lagrange multipliers reset each step)
     const iters = Math.max(1, Math.round(P.iterations));
-    const perIter = (k: number) => 1 - Math.pow(1 - stiffnessForStep(k, dt), 1 / iters);
-    const kStretch = perIter(P.stretchStiffness);
-    const kCompress = perIter(P.compressStiffness);
-    const kShear = perIter(P.shearStiffness);
-    const kBend = perIter(P.bendStiffness);
+    const inv = 1 / (dt * dt);
+    const aStretch = complianceFor(P.stretchStiffness) * inv;
+    const aCompress = complianceFor(P.compressStiffness) * inv;
+    const aShear = complianceFor(P.shearStiffness) * inv;
+    const aBend = complianceFor(P.bendStiffness) * inv;
+    if (this.lambda.length !== this.ca.length) this.lambda = new Float32Array(this.ca.length);
+    this.lambda.fill(0);
     const every = Math.max(1, Math.round(P.collisionEvery));
-    const isPass = (it: number) => it % every === every - 1 || it === iters - 1;
-    if (this.hit.length !== n) this.hit = new Uint8Array(n);
-    this.hit.fill(0);
+    // friction (velocity bleed per contact) is defined per 1/120 s step
+    const fr = 1 - Math.pow(1 - THREE.MathUtils.clamp(P.friction, 0, 1), dt / REF_DT);
     for (let it = 0; it < iters; it++) {
-      this.solveConstraints(kStretch, kCompress, kShear, kBend);
-      if (P.collide && isPass(it)) this.collide(P);
+      this.solveConstraints(aStretch, aCompress, aShear, aBend);
+      if (P.collide && (it % every === every - 1 || it === iters - 1)) this.collide(P, fr);
     }
-    if (!P.collide) this.collideGround(P);
-    // friction: one velocity bleed per step for particles in contact, scaled to the step size
-    const fr = THREE.MathUtils.clamp(P.friction, 0, 1);
-    const bleed = 1 - Math.pow(1 - fr, FRICTION_STEP_EXPONENT * (dt / REF_DT));
-    const { hit } = this;
-    for (let i = 0; i < n; i++) {
-      if (!hit[i]) continue;
-      const i3 = i * 3;
-      prev[i3] += (pos[i3] - prev[i3]) * bleed;
-      prev[i3 + 1] += (pos[i3 + 1] - prev[i3 + 1]) * bleed;
-      prev[i3 + 2] += (pos[i3 + 2] - prev[i3 + 2]) * bleed;
-    }
+    if (!P.collide) this.collideGround(P, fr);
   }
-
-  /** particles that touched a collider during the current step */
-  private hit: Uint8Array = new Uint8Array(0);
 
   private aero: Float32Array | null = null;
   private accumulateAero(dt: number, P: ClothStepParams): Float32Array {
@@ -363,8 +347,12 @@ export class ClothSystem {
     return acc;
   }
 
-  private solveConstraints(kS: number, kC: number, kSh: number, kB: number) {
-    const { pos: p, invMass: w, ca, cb, crest, ckind } = this;
+  /** accumulated XPBD Lagrange multiplier per constraint (reset every step) */
+  private lambda: Float32Array = new Float32Array(0);
+
+  /** @param aS..aB time-scaled compliances (alpha / dt^2) per constraint kind */
+  private solveConstraints(aS: number, aC: number, aSh: number, aB: number) {
+    const { pos: p, invMass: w, ca, cb, crest, ckind, lambda } = this;
     let maxStrain = 0;
     for (let c = 0; c < ca.length; c++) {
       const i = ca[c] * 3;
@@ -379,41 +367,45 @@ export class ClothSystem {
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (d < 1e-9) continue;
       const rest = crest[c];
-      const diff = (d - rest) / d;
+      const C = d - rest;
       const kind = ckind[c];
-      let k: number;
+      let a: number;
       if (kind === ConstraintKind.Stretch) {
-        k = diff > 0 ? kS : kC;
-        const s = Math.abs(d - rest) / rest;
-        if (s > maxStrain && diff > 0) maxStrain = s;
-      } else if (kind === ConstraintKind.Shear) k = kSh;
-      else k = kB;
-      const s = (diff * k) / ws;
-      p[i] += dx * s * wi;
-      p[i + 1] += dy * s * wi;
-      p[i + 2] += dz * s * wi;
-      p[j] -= dx * s * wj;
-      p[j + 1] -= dy * s * wj;
-      p[j + 2] -= dz * s * wj;
+        a = C > 0 ? aS : aC;
+        const s = C / rest;
+        if (s > maxStrain) maxStrain = s;
+      } else if (kind === ConstraintKind.Shear) a = aSh;
+      else a = aB;
+      if (a === Infinity) continue;
+      const dl = (-C - a * lambda[c]) / (ws + a);
+      lambda[c] += dl;
+      const s = dl / d;
+      p[i] -= dx * s * wi;
+      p[i + 1] -= dy * s * wi;
+      p[i + 2] -= dz * s * wi;
+      p[j] += dx * s * wj;
+      p[j + 1] += dy * s * wj;
+      p[j + 2] += dz * s * wj;
     }
     this.lastMaxStrain = maxStrain;
   }
 
-  private collideGround(P: ClothStepParams) {
-    const { pos: p, invMass: w, hit } = this;
+  private collideGround(P: ClothStepParams, fr: number) {
+    const { pos: p, prev: pr, invMass: w } = this;
     const g = P.groundY + P.collisionMargin * 0.5;
     for (let i = 0; i < this.n; i++) {
       if (w[i] === 0) continue;
       const i3 = i * 3;
       if (p[i3 + 1] < g) {
         p[i3 + 1] = g;
-        hit[i] = 1;
+        pr[i3] += (p[i3] - pr[i3]) * fr;
+        pr[i3 + 2] += (p[i3 + 2] - pr[i3 + 2]) * fr;
       }
     }
   }
 
-  private collide(P: ClothStepParams) {
-    const { pos: p, invMass: w, hit: hitFlag } = this;
+  private collide(P: ClothStepParams, fr: number) {
+    const { pos: p, prev: pr, invMass: w } = this;
     const m = P.collisionMargin;
     const cols = P.colliders;
     const tmp = _v;
@@ -495,7 +487,10 @@ export class ClothSystem {
         p[i3] = px;
         p[i3 + 1] = py;
         p[i3 + 2] = pz;
-        hitFlag[i] = 1;
+        // friction: bleed velocity of the contacting particle
+        pr[i3] += (px - pr[i3]) * fr;
+        pr[i3 + 1] += (py - pr[i3 + 1]) * fr;
+        pr[i3 + 2] += (pz - pr[i3 + 2]) * fr;
       }
     }
   }

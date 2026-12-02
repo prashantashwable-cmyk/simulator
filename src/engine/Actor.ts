@@ -3,7 +3,7 @@ import { BONE_NAMES, buildRig, computeDims, type Rig } from './avatar/rig';
 import { buildAvatar, dressFitted, type AvatarVisual } from './avatar/AvatarBuilder';
 import { buildGarment, skinAll, syncPartGeometry, updatePinTargets, type Garment } from './cloth/garments';
 import { BodyColliders } from './cloth/bodyColliders';
-import { DEFAULT_STEP, type ClothStepParams, type Collider } from './cloth/ClothSystem';
+import { DEFAULT_STEP, REF_DT, type ClothStepParams, type Collider } from './cloth/ClothSystem';
 import { SecondaryMotion, type SecondaryParams } from './cloth/SecondaryMotion';
 import { buildMotion, type MotionDefinition, type PropKind } from './motion/clips';
 import { bakeClip } from './motion/bake';
@@ -358,8 +358,12 @@ export class Actor {
       }
     } else {
       for (const p of parts) updatePinTargets(p, this.rootInv);
-      const follow = (1 - P.inertia) * 0.22;
+      // velocity blend towards the body, defined per 1/120 s step so the Inertia
+      // slider means the same at every playback speed and frame rate
+      const follow = 1 - Math.pow(1 - (1 - P.inertia) * 0.22, sub / REF_DT);
       for (let k = 0; k < n; k++) {
+        // move the body colliders with the substep, like the pinned particles
+        this.colliders.interpolate((k + 1) / n);
         for (const p of parts) {
           p.sys.step(sub, { ...base, arealMass: base.arealMass * p.weight }, (k + 1) / n);
           p.sys.dragTowardVelocity(this.hipsVel.x, this.hipsVel.y, this.hipsVel.z, sub, follow);
@@ -382,7 +386,10 @@ export class Actor {
       frameAccel: base.frameAccel.clone().multiplyScalar(0.8),
     };
     const hairCols = this.colliders.subset(['head', 'neck', 'shoulders', 'chest', 'belly']);
-    for (let k = 0; k < n; k++) this.secondary.step(sub, secBase, env.secondary, hairCols, (k + 1) / n);
+    for (let k = 0; k < n; k++) {
+      this.colliders.interpolate((k + 1) / n);
+      this.secondary.step(sub, secBase, env.secondary, hairCols, (k + 1) / n);
+    }
     this.secondary.sync();
   }
 

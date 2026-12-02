@@ -66,14 +66,30 @@ and the running flight phase (the clip is rebuilt when gravity changes).
 
 ## Timestep independence
 
-The cloth substep changes with frame rate and playback speed (1/240 s in 0.25× slow motion at 60 fps,
-1/60 s at 2× on a 30 fps phone). Plain PBD stiffness depends on the step size, so before this was
-handled the same saree was ~4× stiffer in slow motion and ~4× stretchier at 2× on a slow device.
-`ClothSystem` now defines stiffness and friction "per 1/120 s step" (`REF_DT`) and remaps them
-(`stiffnessForStep`, equivalent XPBD compliance), exactly as damping is defined per 1/60 s. Friction
-is applied once per step to particles in contact, so the quality tier and the collision-sensitivity
-slider no longer change how slippery fabric is. At a 1/120 s step stiffness is unchanged, and friction
-is calibrated to match the previous default desktop look (high tier, collision sensitivity 0.6).
+The cloth substep follows frame rate and playback speed: 1/240 s in 0.25× slow motion at 60 fps, 1/120 s
+at normal speed, and 1/60 s at 2× on a 30 fps phone, where each frame also advances 1/15 s of motion. The
+fabric should look the same in all of these, and in the fixed-step offline render. Four things made it differ:
+
+| Cause | Fix |
+| --- | --- |
+| PBD stiffness depends on the step size | XPBD: each 0..1 stiffness maps to a compliance (`complianceFor`), which the solver divides by dt² every step |
+| Body colliders updated once per frame while pins were interpolated, so legs teleported through the skirt at low fps / 2× | `BodyColliders.interpolate` sweeps the colliders with each substep |
+| Inertia velocity blend applied once per substep | defined per 1/120 s step (`REF_DT`) |
+| Friction and hair shape memory applied once per step | defined per 1/120 s step |
+
+`e2e/cloth-consistency.spec.ts` checks this end to end. It steps the dancing saree by hand at 0.25×, 1× and
+2× to the same simulated times, attaches the screenshots, and compares garment particles with the 1× run.
+RMS distance to the 1× run, in cm, at 0.4 / 1.2 / 2.4 s:
+
+| | 0.25× @ 60 fps | 2× @ 30 fps |
+| --- | --- | --- |
+| Previous PBD solver | 3.9 / 4.0 / 4.6 | 10.0 / 10.9 / 11.6 |
+| Now | 1.7 / 2.0 / 2.9 | 2.4 / 2.8 / 3.3 |
+
+Updating the body pose more often (0.5× at 60 fps vs 1× at 60 fps, both with 1/120 s substeps) changes the
+cloth by 0.4–1.7 cm, so the remaining 0.25× difference is mostly that finer time resolution. `XPBD_COMPLIANCE_SCALE`
+(2) keeps the default fabric's drape close to the old solver at normal speed (hanging test sheet: 1.024 m vs
+1.028 m sag). The most elastic setting now stretches more than before (1.091 m vs 1.054 m).
 
 ## Why Capacitor instead of React Native / Expo
 
