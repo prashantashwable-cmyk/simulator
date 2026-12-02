@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { ClothSystem, DEFAULT_STEP, gridTopology, type ClothStepParams } from '../src/engine/cloth/ClothSystem';
+import { ClothSystem, DEFAULT_STEP, REF_DT, gridTopology, stiffnessForStep, type ClothStepParams } from '../src/engine/cloth/ClothSystem';
 import { buildGarment, updatePinTargets, syncPartGeometry } from '../src/engine/cloth/garments';
 import { BodyColliders } from '../src/engine/cloth/bodyColliders';
 import { buildMotion } from '../src/engine/motion/clips';
@@ -97,6 +97,67 @@ describe('ClothSystem', () => {
     };
     // stiffer fabric droops less
     expect(tip(0.9)).toBeGreaterThan(tip(0.01));
+  });
+
+  it('stiffness remap leaves the reference step unchanged and keeps rigid/off constraints as they are', () => {
+    for (const k of [0, 0.05, 0.4, 0.7, 1]) expect(stiffnessForStep(k, REF_DT)).toBeCloseTo(k, 10);
+    expect(stiffnessForStep(1, 1 / 480)).toBe(1);
+    expect(stiffnessForStep(0, 1 / 30)).toBe(0);
+    // smaller steps need softer per-step stiffness, larger steps stiffer
+    expect(stiffnessForStep(0.5, 1 / 240)).toBeLessThan(0.5);
+    expect(stiffnessForStep(0.5, 1 / 60)).toBeGreaterThan(0.5);
+  });
+
+  it('elastic fabric hangs about the same at slow motion, normal speed and low frame rates', () => {
+    // Before the timestep remap this sheet dropped 1.016 m at 1/240 s steps,
+    // 1.061 m at 1/120 and 1.230 m at 1/60: fabric changed material with playback speed.
+    const drop = (sub: number) => {
+      const s = sheet(14, 14);
+      const P = params({ groundY: -10, iterations: 12, stretchStiffness: 0.7, compressStiffness: 0.35, shearStiffness: 0.5, bendStiffness: 0.05 });
+      for (let i = 0, n = Math.round(5 / sub); i < n; i++) s.step(sub, P);
+      let y = 0;
+      for (let u = 0; u < 14; u++) y += s.pos[(s.n - 14 + u) * 3 + 1];
+      return 2 - y / 14;
+    };
+    const ref = drop(REF_DT);
+    expect(Math.abs(drop(1 / 240) - ref)).toBeLessThan(0.03);
+    expect(Math.abs(drop(1 / 60) - ref)).toBeLessThan(0.06);
+  });
+
+  it('friction does not depend on quality tier or collision sensitivity', () => {
+    // a free patch sliding down a 25° ramp
+    const slide = (iterations: number, collisionEvery: number) => {
+      const s = new ClothSystem(64);
+      const p = new Float32Array(64 * 3);
+      for (let v = 0; v < 8; v++)
+        for (let u = 0; u < 8; u++) {
+          const i = (v * 8 + u) * 3;
+          p[i] = (u / 7 - 0.5) * 0.3;
+          p[i + 1] = 0.62;
+          p[i + 2] = (v / 7) * 0.3;
+        }
+      s.setPositions(p);
+      const t = gridTopology(8, 8, false);
+      s.setConstraints(t.cons);
+      s.setFaces(t.faces);
+      const rot = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), THREE.MathUtils.degToRad(25));
+      const box = { type: 'box' as const, center: new THREE.Vector3(0, 0, 0.15), half: new THREE.Vector3(2, 0.5, 2), rot, invRot: rot.clone().invert() };
+      const P = params({ groundY: -10, iterations, collisionEvery, colliders: [box], friction: 0.3 });
+      const com = () => {
+        const c = new THREE.Vector3();
+        for (let i = 0; i < s.n; i++) c.add(new THREE.Vector3().fromArray(s.pos, i * 3));
+        return c.divideScalar(s.n);
+      };
+      for (let i = 0; i < 36; i++) s.step(REF_DT, P);
+      const a = com();
+      for (let i = 0; i < 180; i++) s.step(REF_DT, P);
+      return a.distanceTo(com());
+    };
+    const lowTierLooseCollisions = slide(6, 3);
+    const highTierTightCollisions = slide(12, 1);
+    // it does slide, and by the same amount (was 0.125 m vs 0.075 m)
+    expect(highTierTightCollisions).toBeGreaterThan(0.03);
+    expect(Math.abs(lowTierLooseCollisions - highTierTightCollisions)).toBeLessThan(0.005);
   });
 });
 

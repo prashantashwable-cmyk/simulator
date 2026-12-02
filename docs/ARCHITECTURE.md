@@ -64,6 +64,17 @@ and the running flight phase (the clip is rebuilt when gravity changes).
 | Collision sensitivity | collider radius scale, collision margin, collision passes per iteration |
 | Motion smoothing | crossfade duration + exponential pose low-pass filter |
 
+## Timestep independence
+
+The cloth substep changes with frame rate and playback speed (1/240 s in 0.25× slow motion at 60 fps,
+1/60 s at 2× on a 30 fps phone). Plain PBD stiffness depends on the step size, so before this was
+handled the same saree was ~4× stiffer in slow motion and ~4× stretchier at 2× on a slow device.
+`ClothSystem` now defines stiffness and friction "per 1/120 s step" (`REF_DT`) and remaps them
+(`stiffnessForStep`, equivalent XPBD compliance), exactly as damping is defined per 1/60 s. Friction
+is applied once per step to particles in contact, so the quality tier and the collision-sensitivity
+slider no longer change how slippery fabric is. At a 1/120 s step stiffness is unchanged, and friction
+is calibrated to match the previous default desktop look (high tier, collision sensitivity 0.6).
+
 ## Why Capacitor instead of React Native / Expo
 
 The specification prefers React Native/Expo. The simulation depends on WebGL2 shaders, WASM (Rapier)
