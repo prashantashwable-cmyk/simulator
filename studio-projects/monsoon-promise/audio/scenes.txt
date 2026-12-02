@@ -1,1 +1,0 @@
-file '/home/user/simulator/studio-projects/monsoon-promise/audio/scenes/sc_001.wav'
