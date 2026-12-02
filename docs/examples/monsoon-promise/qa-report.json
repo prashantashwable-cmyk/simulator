@@ -1,9 +1,9 @@
 {
   "project": "monsoon-promise",
   "title": "Monsoon Promise",
-  "file": "/home/user/simulator/studio-projects/monsoon-promise/output/monsoon-promise_540x1080_24fps_h264.mp4",
-  "sha256": "b384acc315aecee99509efb07a66ecc2e0b9eea99cbb58370f4267b105b6df8e",
-  "generatedAt": "2026-12-02T06:03:39.547Z",
+  "file": "/home/user/simulator/studio-projects/monsoon-promise/output/monsoon-promise_1080x2160_24fps_h264.mp4",
+  "sha256": "a84968065c5d60e331c9772256926f8e972d35b1c3bd7c22d324f6ebf949095f",
+  "generatedAt": "2026-12-02T06:26:00.459Z",
   "timeline": {
     "shots": 4,
     "duration": 20
@@ -44,10 +44,10 @@
       "id": "resolution",
       "title": "Resolution and 9:18 aspect ratio",
       "severity": "pass",
-      "detail": "540×1080 (1:2 ✓) — below the 1080×2160 delivery minimum (proxy render)",
+      "detail": "1080×2160 (1:2 ✓)",
       "data": {
-        "width": 540,
-        "height": 1080
+        "width": 1080,
+        "height": 2160
       }
     },
     {
@@ -123,22 +123,22 @@
         "sc_001_sh01": [
           0,
           0,
-          131.74093333333334
+          132.09546666666668
         ],
         "sc_001_sh02": [
           0,
           0,
-          130.34157142857143
+          131.7305714285714
         ],
         "sc_001_sh03": [
           0,
           0,
-          132.11383333333333
+          134.858
         ],
         "sc_001_sh04": [
           0,
           0,
-          130.59558333333334
+          131.05666666666667
         ]
       }
     },

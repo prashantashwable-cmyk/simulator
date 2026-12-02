@@ -69,6 +69,9 @@ Projects live in `studio-projects/<id>/`: `project.json`, `state.json` (render q
 
 ## Tested end to end (in the cloud container)
 
-A 20 s, 4-shot romance at proxy resolution ran voice → render → audio → assemble → OTIO → QA in
-137 s on 4 CPU cores with SwiftShader. QA verdict was PASS: 19 checks, including WER 16.7 % and
-0.16 s dialogue onset offset from whisper.cpp, and −16.2 LUFS / −1.2 dBTP.
+A 20 s, 4-shot romance (`docs/examples/monsoon-promise/`) on 4 CPU cores with SwiftShader (no GPU):
+
+| Quality | Output | Wall time | QA |
+| --- | --- | --- | --- |
+| Proxy | 540×1080, 24 fps, H.264, 4.9 MB | 137 s (voice → render → audio → edit → OTIO → QA) | PASS (19 checks; resolution flagged as below delivery size) |
+| Final | 1080×2160, 24 fps, H.264, AAC 48 kHz, soft subtitles, 14.4 MB | 341 s | PASS (19/19): WER 16.7 %, 0.16 s onset offset (whisper.cpp), −16.2 LUFS / −1.2 dBTP |
